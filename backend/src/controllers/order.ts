@@ -5,7 +5,7 @@ import BadRequestError from '../errors/bad-request-error';
 
 const createOrder = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { items, total } = req.body;
+    const { items, total } = req.body as { items: string[]; total: number };
 
     if (!items || items.length === 0) {
       return next(new BadRequestError('Корзина не может быть пустой'));
@@ -19,21 +19,22 @@ const createOrder = async (req: Request, res: Response, next: NextFunction) => {
     }
 
     const productMap = new Map(
-      products.map((product) => [String(product._id), product])
+      products.map((product) => [String(product._id), product]),
     );
 
     let calculatedTotal = 0;
-    for (const id of items) {
+    items.forEach((id: string) => {
       const product = productMap.get(id);
       if (!product) {
-        return next(new BadRequestError(`Товар с ID ${id} не найден`));
+        next(new BadRequestError(`Товар с ID ${id} не найден`));
+        return;
       }
       if (product.price === null || product.price === undefined) {
         next(new BadRequestError(`Товар '${product.title}' - бесценный`));
         return;
       }
       calculatedTotal += product.price;
-    };
+    });
 
     if (calculatedTotal !== total) {
       return next(new BadRequestError('Общая сумма заказа не совпадает с суммой товаров'));
@@ -41,7 +42,7 @@ const createOrder = async (req: Request, res: Response, next: NextFunction) => {
 
     const orderId = faker.string.uuid();
 
-    return res.status(201).send({
+    return res.status(200).send({
       id: orderId,
       total: calculatedTotal,
     });
