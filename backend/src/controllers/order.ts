@@ -3,40 +3,51 @@ import { faker } from '@faker-js/faker';
 import Product from '../models/product';
 import BadRequestError from '../errors/bad-request-error';
 
-export const createOrder = async (req: Request, res: Response, next: NextFunction) => {
+const createOrder = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { items, total } = req.body;
 
-    // Проверяем, что все товары существуют и у них есть цена
-    const products = await Product.find({ _id: { $in: items } });
-    
-    if (products.length !== items.length) {
+    if (!items || items.length === 0) {
+      return next(new BadRequestError('Корзина не может быть пустой'));
+    }
+
+    const ids = [...new Set(items)];
+    const products = await Product.find({ _id: { $in: ids } });
+
+    if (products.length !== ids.length) {
       return next(new BadRequestError('Некоторые товары не найдены'));
     }
 
+    const productMap = new Map(
+      products.map((product) => [String(product._id), product])
+    );
+
     let calculatedTotal = 0;
-    for (const product of products) {
+    for (const id of items) {
+      const product = productMap.get(id);
+      if (!product) {
+        return next(new BadRequestError(`Товар с ID ${id} не найден`));
+      }
       if (product.price === null || product.price === undefined) {
-        return next(new BadRequestError(`Товар '${product.title}' - бесценный`));
+        next(new BadRequestError(`Товар '${product.title}' - бесценный`));
+        return;
       }
       calculatedTotal += product.price;
-    }
+    };
 
-    // Проверяем соответствие суммы
     if (calculatedTotal !== total) {
       return next(new BadRequestError('Общая сумма заказа не совпадает с суммой товаров'));
     }
 
-    // Генерируем ID заказа
     const orderId = faker.string.uuid();
 
-    // Возвращаем успешный ответ
     return res.status(201).send({
       id: orderId,
       total: calculatedTotal,
     });
-
   } catch (error) {
     return next(error);
   }
 };
+
+export default createOrder;

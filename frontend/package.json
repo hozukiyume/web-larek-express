@@ -2,8 +2,8 @@
   "name": "weblarek_frontend",
   "private": true,
   "version": "1.0.0",
-  "description": "< Добавьте описание проекта в свободной форме >",
-  "author": "< Укажите здесь автора работы >",
+  "description": "< Фронтенд Weblarek с использованием TypeScript в качестве основного языка проекта и React в качестве библиотеки для создания компонентов >",
+  "author": "< Yume Hozuki >",
   "type": "module",
   "scripts": {
     "dev": "vite",

@@ -18,10 +18,14 @@ export const getProducts = async (_req: Request, res: Response, next: NextFuncti
 
 export const createProduct = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { title, image, category, description, price } = req.body;
-    const product = new Product({ title, image, category, description, price });
+    const {
+      title, image, category, description, price,
+    } = req.body;
+    const product = new Product({
+      title, image, category, description, price,
+    });
     await product.save();
-    res.status(201).json(product);
+    return res.status(201).json(product);
   } catch (error) {
     if (error instanceof MongooseError.ValidationError) {
       return next(new BadRequestError(error.message));
