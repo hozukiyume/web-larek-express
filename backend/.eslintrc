@@ -45,6 +45,7 @@
         "varsIgnorePattern": "^_",
         "caughtErrorsIgnorePattern": "^_"
       }
-    ]
+    ],
+    "no-restricted-syntax": "off"
   }
 }

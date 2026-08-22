@@ -23,18 +23,16 @@ const createOrder = async (req: Request, res: Response, next: NextFunction) => {
     );
 
     let calculatedTotal = 0;
-    items.forEach((id: string) => {
+    for (const id of items) {
       const product = productMap.get(id);
       if (!product) {
-        next(new BadRequestError(`Товар с ID ${id} не найден`));
-        return;
+        return next(new BadRequestError(`Товар с ID ${id} не найден`));
       }
       if (product.price === null || product.price === undefined) {
-        next(new BadRequestError(`Товар '${product.title}' - бесценный`));
-        return;
+        return next(new BadRequestError(`Товар '${product.title}' - бесценный`));
       }
       calculatedTotal += product.price;
-    });
+    }
 
     if (calculatedTotal !== total) {
       return next(new BadRequestError('Общая сумма заказа не совпадает с суммой товаров'));
